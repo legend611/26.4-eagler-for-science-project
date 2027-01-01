@@ -1,0 +1,17 @@
+{
+  "name": "Auto-Run Website (index.html)",
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "Website (index.html)",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "postStartCommand": [
+    "bash",
+    "-c",
+    "if [ -f index.html ]; then DIR=.; else FIRST=$(find . -type f -name index.html -not -path \"./.git/*\" -not -path \"./node_modules/*\" | sort | head -n 1); if [ -n \"$FIRST\" ]; then DIR=$(dirname \"$FIRST\"); fi; fi; if [ -z \"$DIR\" ]; then echo \"No index.html found\" > /tmp/web-server.log; exit 0; fi; if command -v python3 >/dev/null 2>&1 && python3 -c \"import socket,sys; s=socket.socket(); sys.exit(0 if s.connect_ex(('127.0.0.1',8000))==0 else 1)\" 2>/dev/null; then exit 0; fi; cd \"$DIR\" || exit 1; if command -v python3 >/dev/null 2>&1; then nohup python3 -m http.server 8000 --bind 0.0.0.0 </dev/null >/tmp/web-server.log 2>&1 & elif command -v python >/dev/null 2>&1 && python -c \"import sys; sys.exit(0 if sys.version_info[0]==3 else 1)\" 2>/dev/null; then nohup python -m http.server 8000 --bind 0.0.0.0 </dev/null >/tmp/web-server.log 2>&1 & elif command -v npx >/dev/null 2>&1; then nohup npx --yes serve -l 8000 . </dev/null >/tmp/web-server.log 2>&1 & else echo \"No Python 3 or Node.js found\" > /tmp/web-server.log; fi"
+  ]
+}
